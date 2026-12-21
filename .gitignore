@@ -43,7 +43,7 @@ pgdata/
 Technical Assignment A.pdf
 
 # Test scripts
-scripts/
+tests/
 
 # Python tests
 tests/
