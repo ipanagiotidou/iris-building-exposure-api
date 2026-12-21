@@ -5,7 +5,13 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship  # orm = object-r
 from sqlalchemy.dialects.postgresql import JSONB
 from geoalchemy2 import Geometry
 
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from app.models.source_building import BuildingSourceRecord
+
 from app.core.db.db import Base
+# removed and replaced by the relationship
+# from app.models.source_building import BuildingSourceRecord
 
 """ 
 EXPLAIN Mapped + mapped_column:
@@ -31,6 +37,8 @@ EXPLAIN Mapped + mapped_column:
 # The canonical building table should be STRICT. We want to enforce a consistent, clean, canonical schema.
 # Each attribute of the class represents a column in the relevant database table.
 # registered with SQLAlchemy's Base.metadata when the module is imported.
+
+
 class Building(Base):
     # Name of table in the database.
     __tablename__ = "buildings"      # one row per canonical building, containing the selected/final attributes.
@@ -90,7 +98,11 @@ class Building(Base):
     # Why cascade="all, delete-orphan"?
     #       -- If a canonical building is deleted, its associated source records are deleted too. 
     #       -- This is appropriate if source records cannot exist independently of a canonical building.
+    # REVERSE RELATIONSHIP ... EXISTS IN building class 
+    # Bidirectional SQLAlchemy relationship without circular runtime imports. Both models can now reference each other without importing each other at runtime.
+    
     source_records: Mapped[list["BuildingSourceRecord"]] = relationship(
+        "BuildingSourceRecord",
         back_populates="building",
         cascade="all, delete-orphan"
     )

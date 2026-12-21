@@ -45,8 +45,7 @@ class Settings(BaseSettings):
     @property   # This decorator allows you to access this method as if it were an attribute, without needing to call it like a regular method.
     def database_url(self) -> URL:
         """Construct the database URL from the individual components."""
-        return str(
-            URL.create(
+        return URL.create(
                 drivername="postgresql+psycopg",  # PostgreSQL driver for SQLAlchemy. It allows SQLAlchemy to communicate with PostgreSQL databases.
                 username=self.postgres_user,
                 password=self.postgres_password,
@@ -54,7 +53,6 @@ class Settings(BaseSettings):
                 port=self.postgres_port,
                 database=self.postgres_db,
             )
-        )
 
     @property
     def pdok_bag_buildings_base_url(self) -> str:

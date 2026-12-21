@@ -1,9 +1,13 @@
 services:
   db:
-    image: postgis/postgis:17-3.5
+    image: postgis/postgis:17-3.5  # postgis/postgis:latest (this was giving error)
     container_name: building_exposure_db
     restart: unless-stopped
-    environment:  # Docker Compose will read the values from the .env file and substitute them here.
+    # Docker Compose will read the values from the .env file and substitute them here. PostgreSQL uses these values to initialize the database.
+    # However, your database also has a persistent Docker volume. This volume stores the actual database data, INCLUDING PostgreSQL's user CREDENTIALS.
+    # PostgreSQL initialization variables are only used when the database is initialized for the first time.
+    # If you subsequently change the password in .env, Docker does not automatically update the password in the existing database.
+    environment:  
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -12,6 +16,16 @@ services:
       # we use localhost:5433, because Uvicorn runs outside Docker. (with poetry)
       # If your API later moves into Docker, the database hostname will change to the Compose service name (db) and the port to 5432.
       # For now, the container still listens on Postgres port 5432 internally, but your machine connects through 5433.
+      # the below code means:
+      # - 127.0.0.1: PostgreSQL is exposed on the local machine only.
+      # - 5433: port used by your Python application running in WSL.
+      # - 5432: port PostgreSQL listens on inside the container.
+      # POSTGRES_PASSWORD is used when PostgreSQL initializes its database.
+      # Your SQLAlchemy configuration should therefore use:
+      # - POSTGRES_HOST=localhost 
+      # - POSTGRES_PORT=5433
+      # 127.0.0.1:5433 -> 5432/tcp   (TCP transmission control protocol for transferring data and messages)
+
       - "127.0.0.1:5433:5432"  
     volumes:
       - pgdata:/var/lib/postgresql/data                  # persists database data, even if the container is stopped or recreated.

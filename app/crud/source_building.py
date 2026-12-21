@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 
 from app.models.source_building import BuildingSourceRecord
 
+# Performs database operations
+
 # Handles database operations, such as:
 # - Insert source records.
 # - Retrieve source records.
@@ -44,7 +46,7 @@ from app.models.source_building import BuildingSourceRecord
 # The CRUD function should receive unique source identifiers.
 
 def upsert_source_buildings(
-        db: Session,
+        db: Session,            # the CRUD layer needs a session to communicate with PostegreSQL.
         records: list[dict],
         batch_size: int = 1000,
 ) -> int: 
