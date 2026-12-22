@@ -16,6 +16,24 @@ from app.models.building_match import BuildingMatch
 # PostGIS: both matches and candidates 
 def match_osm_bag_buildings_with_postgis(db: Session) -> int:
 
+    """
+    two-step spatial matching algorithm:
+    1. GENERATE CANDIDATE source-generic pairs.
+    2. Calculate spatial METRICS to EVALUATE how well each pair matches.
+    3. RANK the candidate matches.
+
+    NOTE: one building can overlap multiple buildings in the other dataset. Don't force a one-to-one relationship.
+    NOTE: FULL JOIN --> is not the solution for unmatched buildings. 
+          Choose INNER JOIN alternatively. Why? Becaue this query has one responsibility. To find pairs that SATISFY A SPATIAL RELATIONSHIP. 
+          A FULL JOIN will introduce rows where one side is NULL, which aren't candidate pairs and complicate your metric calculations. 
+          I would handle UNMATCHED buildings as a SEPERATE STEP.
+    
+    METRIC: coverage ratio is asymmetric, while IoU is symmetric.
+    For example, one large OSM polygon could cover two smaller BAG polygons almost completely. Each BAG polygon might have a high OSM coverage ratio, but the IoU could be relatively low.
+    That's not necessarily a bad match. It could indicate a one-to-many relationship between the datasets.
+    This is one reason I would keep all candidate pairs rather than immediately selecting the highest IoU.
+    """
+
     # INDEX FOR BETTER PERFRORMANCE.
 
     # PRODUCES ONE ROW PER MATCHING PAIR (o, b)
@@ -114,6 +132,10 @@ def match_osm_bag_buildings_with_postgis(db: Session) -> int:
     
 
     result = db.execute(sql)           # CursorResult Object: (db) connection execute returns a cursor (a structure that allows us to traverse a result)
-    db.commit()
+
+    # DO NOT COMMIT INSIDE THE MATCHING FUNCTION.
+    # the matching function should perform the matching operation, while the caller owns the transaction. Then your script or workflow decides when to commit or roll back.
+    # db.commit()    
+    
     return result.rowcount if result.rowcount is not None else 0
 
