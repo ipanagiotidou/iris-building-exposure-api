@@ -1,7 +1,7 @@
 from sqlalchemy.dialects.postgresql import insert 
 from sqlalchemy.orm import Session
 
-from app.models.source_building import BuildingSourceRecord
+from app.models.building_source import BuildingSourceRecord
 
 # Performs database operations
 

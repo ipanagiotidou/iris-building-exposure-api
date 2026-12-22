@@ -9,6 +9,8 @@ from sqlalchemy import (
     Integer, 
     String, 
     func,
+    UniqueConstraint,
+    CheckConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

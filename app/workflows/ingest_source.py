@@ -16,7 +16,7 @@ import geopandas as gpd
 from sqlalchemy.orm import Session
 
 from app.services.source_record_preparation import prepare_source_records
-from app.crud.source_building import upsert_source_buildings
+from app.crud.building_source import upsert_source_buildings
 
 """
 A FEW THINGS ABOUT HOW THIS FUNCTION GETS ACCESS TO THE DATABASE.
