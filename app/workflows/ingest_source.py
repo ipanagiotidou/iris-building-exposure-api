@@ -58,8 +58,9 @@ def ingest_source(
         fetch_function: Callable, 
         normalize_function: Callable,
         source_dataset: str,
+        country_code: str,
         session: Session,
-        fetch_kwargs: dict, 
+        fetch_kwargs: dict | None = None,
 ) -> int:
     
     """
@@ -96,7 +97,8 @@ def ingest_source(
     prepared_records = prepare_source_records(
         gdf = normalized_gdf, 
         source_dataset = source_dataset, 
-        source_id_column = "source_record_id"   # it will always be the same cause the 
+        country_code=country_code,
+        source_id_column = "source_record_id",   # it will always be the same cause the 
     ) 
 
     # 4. Persist records through CRUD.
@@ -104,6 +106,7 @@ def ingest_source(
         return 0
 
 
+    # Performs DB persistance
     number_of_ingested_records = upsert_source_buildings(
         db = session,
         records = prepared_records

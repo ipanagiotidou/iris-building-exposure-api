@@ -32,12 +32,14 @@ if TYPE_CHECKING:
 # Relationship 1 Canonical Record -> Many Source Records 
 # CONNECT SOURCE WITH CANONICAL THROUGH MATCHING LOGIC - we can connect the source records to your canonical building table through the matching workflow
 
-# Keep GLOBAL and source-independent. Add geographic context.
 # Add country and possibly source-provider metadata.
 class BuildingSourceRecord(Base):
     __tablename__ = "building_source_records"
 
     # CONSTRAINT: prevent duplicate source records 
+    # This is fine if your source identifiers are globally unique within each dataset.
+    # keep your current constraint if the identifiers are globally unique for each source dataset.
+    # consider adding the country_code in the constraint
     __table_args__ = (
         UniqueConstraint(
             "source_dataset",

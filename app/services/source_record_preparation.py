@@ -35,6 +35,7 @@ from .serialization import _normalize_python_to_json_compatible
 def prepare_source_records(
     gdf: gpd.GeoDataFrame,
     source_dataset: str,
+    country_code: str,
     source_id_column: str = "source_record_id",  # I can remove this argument if I introduce a "source_id_column" in the source-specific normalize.py
 ) -> list[dict]:
     """
@@ -74,7 +75,18 @@ def prepare_source_records(
     # Validate: if the input GDF is emtpy 
     if gdf.empty:
         return []
-    
+
+    # Validate country code & This gives you a consistent uppercase country code such as NL, DE, or GR.
+    if not isinstance(country_code, str) or not country_code.strip():
+        raise ValueError("Country code cannot be empty.")
+
+    country_code = country_code.strip().upper()
+
+    if len(country_code) != 2:
+        raise ValueError(
+            f"Invalid country code '{country_code}'. Expected a two-letter ISO country code."
+        )
+
     # Validate: if the "source_id_column" is in the columns,
     if source_id_column not in gdf.columns:
         raise ValueError(f"Source ID column '{source_id_column}' not found.")
@@ -175,6 +187,7 @@ def prepare_source_records(
             "building_id": None,
             "source_dataset": source_dataset,
             "source_record_id": str(row[source_id_column]),
+            "country_code": country_code,
             "source_attributes": attributes,
             "source_geom": geoalchemy2_geometry_value
             }

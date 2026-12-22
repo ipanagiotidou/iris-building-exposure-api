@@ -28,6 +28,7 @@ def main():
             fetch_function = OSMBuildingAdapter().fetch_buildings, 
             normalize_function = _normalize_osm_gdf,
             source_dataset = 'OSM',
+            country_code="NL",
             session = db,
             fetch_kwargs= {"bbox" : BoundingBox(
 

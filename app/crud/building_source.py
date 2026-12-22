@@ -100,6 +100,7 @@ def upsert_source_buildings(
             set_ = {
                 "source_attributes": stmt.excluded.source_attributes,
                 "source_geom" : stmt.excluded.source_geom, 
+                "country_code": stmt.excluded.country_code,  # Consider: Mutable or Immutable attribute? 
             }
         )
 

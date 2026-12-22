@@ -28,6 +28,7 @@ def main():
             fetch_function = BAGBuildingAdapter().fetch_buildings, 
             normalize_function = _normalize_bag_gdf,
             source_dataset = 'BAG',
+            country_code="NL",
             session = db,
             fetch_kwargs= {"bbox" : BoundingBox(
 
