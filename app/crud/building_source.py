@@ -76,8 +76,20 @@ def upsert_source_buildings(
     if batch_size < 1:
         raise ValueError("batch_size must be greater than zero.")
 
+    # Check for duplicate source records before inserting batches
+    # This protects your database operation even if another workflow calls the CRUD function DIRECTLY.
+    source_ids = [
+        (record["source_dataset"], record["source_record_id"])
+        for record in records
+    ]
+
+    if len(source_ids) != len(set(source_ids)):
+        raise ValueError("Duplicate source records found in input batch.")
+
+    
     processed_count = 0
 
+    # EACH BATCH MUST CONTAIN UNIQUE SOURCE IDENTIFIERS - enforce that inside CRUD rather than relying on the PREPARATION SERVICE
     for start in range(0, len(records), batch_size): 
         batch = records[start : start + batch_size]
 
