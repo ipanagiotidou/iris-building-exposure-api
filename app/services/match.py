@@ -3,7 +3,7 @@
 MATCHING STRATEGY: 2-STEP LOGIC
     1) generate CANDIDATE PAIRS (compare buildings that spatially intersect or are close enough)
     2) compute METRICS (IoU, centroid distance, Intersection Area)
-
+    3) rank
 """
 
 
