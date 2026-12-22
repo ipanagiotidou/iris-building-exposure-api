@@ -1,8 +1,8 @@
 from sqlalchemy import text
 
-
 from app.core.db.db import Base, engine
 
+# Import models to register their tables in Base.metadata
 # DO NOT DELETE THESE IMPORTS EVEN IF THE CLASSES ARE NOT ACCESSED ...
 # Import models to register their tables in Base.metadata
 # REASON: "a model gets registered only when python IMPORTS THE FILE WHERE THE CLASS IS DEFINED"
@@ -42,12 +42,8 @@ def main():
         print("Registered tables:")
         print(Base.metadata.tables.keys())
          
-        # 4. Drop all tables registered in SQLAlchemy metadata, respecting foreign-key dependencies. 
-        Base.metadata.drop_all(bind=connection)
-        print("Existing tables dropped.")
-
-
-        # 3. Recreate all registered tables using THE SAME CONNECTION
+        # 4. Create all registered tables using THE SAME CONNECTION.
+        # existing tables and their data are preserved.
 
         # IMPORTANT NOTE:
         #   - create_all() will only create tables from models that are already registered in Base.metadata that is imported from app.core.db.db 
@@ -59,6 +55,7 @@ def main():
         Base.metadata.create_all(bind=connection)      # I'd keep the whole operation on the same connection. Use the same connection for dropping and recreating the tables:
         print("Tables recreated successfully.")
 
+    print("Database initialization completed successfully.")
 
 # this is the first to run at runtime 
 if __name__ == "__main__":
